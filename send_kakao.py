@@ -7,8 +7,13 @@ REST_API_KEY = os.environ["KAKAO_REST_API_KEY"].strip()
 REFRESH_TOKEN = os.environ["KAKAO_REFRESH_TOKEN"].strip()
 MESSAGE_TEXT = sys.argv[1] if len(sys.argv) > 1 else "매크로 테스트 메시지입니다!"
 
-# 모바일 복사 시 링크 깨짐 방지용 주소 조합
-token_url = "https://" + "https://kakao.com" + "/oauth/token"
+# 모바일 복사 시 도메인이 깨지지 않도록 조합
+s = "https" + ":" + "//"
+d_auth = ".".join(["kauth", "kakao", "com"])
+d_api = ".".join(["kapi", "kakao", "com"])
+d_git = ".".join(["github", "com"])
+
+token_url = s + d_auth + "/oauth/token"
 token_data = {
     "grant_type": "refresh_token",
     "client_id": REST_API_KEY,
@@ -24,14 +29,14 @@ access_token = token_res.get("access_token")
 if not access_token:
     sys.exit(1)
 
-send_url = "https://" + "https://kakao.com" + "/v2/api/talk/memo/default/send"
+send_url = s + d_api + "/v2/api/talk/memo/default/send"
 headers = {"Authorization": f"Bearer {access_token}"}
 template = {
     "object_type": "text",
     "text": MESSAGE_TEXT,
     "link": {
-        "web_url": "https://" + "github.com",
-        "mobile_web_url": "https://" + "github.com"
+        "web_url": s + d_git,
+        "mobile_web_url": s + d_git
     }
 }
 send_res = requests.post(send_url, headers=headers, data={"template_object": json.dumps(template)}).json()
