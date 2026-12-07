@@ -7,7 +7,7 @@ REST_API_KEY = os.environ["KAKAO_REST_API_KEY"].strip()
 REFRESH_TOKEN = os.environ["KAKAO_REFRESH_TOKEN"].strip()
 MESSAGE_TEXT = sys.argv[1] if len(sys.argv) > 1 else "매크로 테스트 메시지입니다!"
 
-# 1. Refresh Token으로 새 Access Token 발급
+# 1. Refresh Token으로 새 Access Token 발급 (주소가 반드시 https://kakao.com 이어야 합니다)
 token_url = "https://kakao.com"
 token_data = {
     "grant_type": "refresh_token",
