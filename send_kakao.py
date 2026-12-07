@@ -3,8 +3,8 @@ import sys
 import json
 import requests
 
-REST_API_KEY = os.environ["KAKAO_REST_API_KEY"]
-REFRESH_TOKEN = os.environ["KAKAO_REFRESH_TOKEN"]
+REST_API_KEY = os.environ["KAKAO_REST_API_KEY"].strip()
+REFRESH_TOKEN = os.environ["KAKAO_REFRESH_TOKEN"].strip()
 MESSAGE_TEXT = sys.argv[1] if len(sys.argv) > 1 else "매크로 테스트 메시지입니다!"
 
 # 1. Refresh Token으로 새 Access Token 발급
@@ -14,11 +14,14 @@ token_data = {
     "client_id": REST_API_KEY,
     "refresh_token": REFRESH_TOKEN
 }
-token_res = requests.post(token_url, data=token_data).json()
+res = requests.post(token_url, data=token_data)
+print("토큰 응답 상태:", res.status_code)
+print("토큰 응답 내용:", res.text)
+
+token_res = res.json()
 access_token = token_res.get("access_token")
 
 if not access_token:
-    print("토큰 갱신 실패:", token_res)
     sys.exit(1)
 
 # 2. 나에게 카카오톡 메시지 보내기
