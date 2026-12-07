@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>카톡 매크로 제어판</title>
+  <style>
+    body { font-family: sans-serif; max-width: 420px; margin: 40px auto; padding: 20px; background: #f5f5f5; }
+    .card { background: white; padding: 24px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    h2 { margin-top: 0; color: #333; }
+    input, textarea, button { width: 100%; box-sizing: border-box; margin-top: 12px; padding: 12px; border-radius: 8px; border: 1px solid #ddd; font-size: 16px; }
+    button { background: #FEE500; color: #191919; font-weight: bold; border: none; cursor: pointer; margin-top: 16px; }
+    button:active { background: #e6cf00; }
+    #status { margin-top: 14px; font-size: 14px; color: #555; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>💬 카톡 자동 발송기</h2>
+    <input type="password" id="token" placeholder="깃허브 토큰 (github_pat_...)">
+    <textarea id="msg" rows="4" placeholder="보낼 메시지를 입력하세요"></textarea>
+    <button onclick="sendKakao()">카톡 즉시 발송하기</button>
+    <div id="status">토큰은 기기 브라우저에만 안전하게 저장됩니다.</div>
+  </div>
+
+  <script>
+    const owner = "Hecs-YJW";
+    const repo = "kakao-macro";
+    const workflow = "macro.yml";
+
+    // 저장된 토큰 불러오기
+    window.onload = () => {
+      const saved = localStorage.getItem("gh_pat");
+      if (saved) document.getElementById("token").value = saved;
+    };
+
+    async function sendKakao() {
+      const token = document.getElementById("token").value.trim();
+      const message = document.getElementById("msg").value.trim() || "웹사이트에서 보낸 메시지!";
+      const status = document.getElementById("status");
+
+      if (!token) { alert("깃허브 토큰을 입력해 주세요!"); return; }
+      localStorage.setItem("gh_pat", token);
+      status.innerText = "서버에 전송 명령을 내리는 중...";
+
+      const url = "https" + ":" + "//" + ["api", "github", "com"].join(".") + `/repos/${owner}/${repo}/actions/workflows/${workflow}/dispatches`;
+      
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Accept": "application/vnd.github.v3+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ ref: "main", inputs: { message: message } })
+      });
+
+      if (res.status === 204) {
+        status.innerText = "✅ 발송 명령 완료! 와이파이를 꺼도 15초 내로 카톡이 도착합니다.";
+        document.getElementById("msg").value = "";
+      } else {
+        status.innerText = "❌ 오류 발생 (코드: " + res.status + ") - 토큰 권한을 확인하세요.";
+      }
+    }
+  </script>
+</body>
+</html>
