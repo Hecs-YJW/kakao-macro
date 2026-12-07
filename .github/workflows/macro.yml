@@ -1,0 +1,25 @@
+name: Kakao Macro
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        description: '보낼 메시지 내용'
+        required: true
+        default: '외출 중 자동 발송 테스트!'
+
+jobs:
+  send-message:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install requests
+        run: pip install requests
+      - name: Run Kakao Macro
+        env:
+          KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
+          KAKAO_REFRESH_TOKEN: ${{ secrets.KAKAO_REFRESH_TOKEN }}
+        run: python send_kakao.py "${{ github.event.inputs.message }}"
